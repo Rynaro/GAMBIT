@@ -136,7 +136,8 @@ describe("readProjectEidolons", () => {
     readTextFileMock.mockReset();
     readTextFileMock.mockImplementation(async (path: string) => {
       if (path.endsWith("eidolons.yaml")) return "members:\n  - name: locke\n";
-      if (path.endsWith("/locke/PERSONA.md")) return FIXTURE_AGENT_MD.replace("name: atlas", "name: locke");
+      if (path.endsWith("/locke/PERSONA.md"))
+        return FIXTURE_AGENT_MD.replace("name: atlas", "name: locke");
       throw new Error("ENOENT");
     });
     const [member] = await readProjectEidolons("/proj");
