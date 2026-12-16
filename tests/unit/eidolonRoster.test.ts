@@ -132,6 +132,20 @@ describe("parseAgentMd", () => {
 // ---------------------------------------------------------------------------
 
 describe("readProjectEidolons", () => {
+  it("keeps the installed name and methodology when loading renamed packages", async () => {
+    readTextFileMock.mockReset();
+    readTextFileMock.mockImplementation(async (path: string) => {
+      if (path.endsWith("eidolons.yaml")) return "members:\n  - name: locke\n";
+      if (path.endsWith("/locke/PERSONA.md"))
+        return FIXTURE_AGENT_MD.replace("name: atlas", "name: locke");
+      throw new Error("ENOENT");
+    });
+    const [member] = await readProjectEidolons("/proj");
+    expect(member.name).toBe("locke");
+    expect(member.methodology).toBe("ATLAS");
+    expect(member.agentMdPath).toBe("/proj/.eidolons/locke/PERSONA.md");
+  });
+
   it("loads every member and skips a malformed agent.md gracefully", async () => {
     readTextFileMock.mockReset();
     readTextFileMock.mockImplementation(async (path: string) => {

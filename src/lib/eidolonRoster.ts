@@ -1,7 +1,7 @@
 // eidolonRoster.ts — loader for the PROJECT's installed Eidolons.
 //
 // Reads `${projectPath}/eidolons.yaml` for the `members:` list, then for
-// each member reads `${projectPath}/.eidolons/<name>/agent.md` and parses
+// each member reads `.eidolons/<name>/PERSONA.md` (legacy `agent.md`) and parses
 // its YAML front-matter into a ProjectEidolon. This is the identity data a
 // future Sessions launcher (S7/S8) needs.
 //
@@ -185,10 +185,14 @@ export async function readProjectEidolons(projectPath: string): Promise<ProjectE
   const eidolons: ProjectEidolon[] = [];
 
   for (const name of memberNames) {
-    const agentMdPath = `${projectPath}/.eidolons/${name}/agent.md`;
+    const root = `${projectPath}/.eidolons/${name}`;
+    let agentMdPath = `${root}/PERSONA.md`;
     let identity: Omit<ProjectEidolon, "agentMdPath">;
     try {
-      const raw = await readTextFile(agentMdPath);
+      const raw = await readTextFile(agentMdPath).catch(() => {
+        agentMdPath = `${root}/agent.md`;
+        return readTextFile(agentMdPath);
+      });
       identity = parseAgentMd(raw, name);
     } catch {
       // agent.md absent/unreadable — keep the member with empty identity.
